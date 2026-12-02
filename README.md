@@ -7,7 +7,7 @@ Website des Elternrats, gebaut mit [Payload CMS](https://payloadcms.com) und Nex
 
 ## Lokal entwickeln
 
-Voraussetzungen: Node 24 (`nvm use`), pnpm, Zugriff auf das Vercel-Projekt `tns-elternrat`
+Voraussetzungen: Node 26 (`nvm use`), pnpm, Zugriff auf das Vercel-Projekt `tns-elternrat`
 im Team «TSN Elternrat» (Konto des Elternrats). Die Vercel-CLI läuft in diesem Repo über `pnpm vc …` mit dem
 Token aus `.env.vercel.local`, unabhängig vom globalen Login (siehe `scripts/vercel.sh`).
 
