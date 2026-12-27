@@ -5,6 +5,7 @@ import { cache } from 'react'
 
 import { Bloecke } from '@/components/bloecke/Bloecke'
 import { Seite } from '@/components/Seite'
+import { nurBekannteAdressen } from '@/lib/adressen'
 import { payloadClient } from '@/lib/data'
 import { standardAdressen, standardSeite } from '@/lib/standardSeiten'
 
@@ -14,8 +15,8 @@ import { standardAdressen, standardSeite } from '@/lib/standardSeiten'
  * Alles andere ergibt die eigene «Nicht gefunden»-Seite.
  *
  * Bekannte Seiten werden beim Build erzeugt. Neu angelegte entstehen beim ersten Aufruf und bleiben
- * dann statisch, bis im Admin etwas geändert wird (src/hooks/revalidate.ts). Unbekannte Adressen
- * kosten einmal eine Datenbankabfrage; das Ergebnis «nicht gefunden» wird ebenfalls zwischengespeichert.
+ * dann statisch, bis im Admin etwas geändert wird (src/hooks/revalidate.ts). Adressen, die nicht in
+ * der Sitemap stehen, ergeben 404 ohne Datenbankabfrage (src/lib/adressen.ts).
  */
 export const revalidate = false
 export const dynamicParams = true
@@ -51,7 +52,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const seite = await ladeSeite(slugAus((await params).rest))
+  const slug = slugAus((await params).rest)
+  await nurBekannteAdressen(slug)
+  const seite = await ladeSeite(slug)
   return seite
     ? {
         title: seite.navigationsTitel || seite.titel,
@@ -63,6 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function FreieSeite({ params }: Props) {
   const slug = slugAus((await params).rest)
+  await nurBekannteAdressen(slug)
   const seite = await ladeSeite(slug)
   if (!seite) notFound()
   // Unterseiten verlinken zurück auf die übergeordnete Seite, z. B. /archiv/protokolle → /archiv.
