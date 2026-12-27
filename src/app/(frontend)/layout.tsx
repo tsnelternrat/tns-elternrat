@@ -4,6 +4,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { Logo } from '@/components/Logo'
+import { zwischenspeichern } from '@/lib/adressen'
 import { blobBasis } from '@/lib/blob'
 import { payloadClient } from '@/lib/data'
 
@@ -17,8 +18,11 @@ export const metadata: Metadata = {
     'Der Elternrat der Tagesschule Nordstrasse in Zürich Wipkingen: Arbeitsgruppen, Protokolle, Bulletins und die Elternbox für Ihre Anliegen.',
 }
 
-/** Navigation aus den Seiten mit «In der Navigation zeigen»; fehlende Standardseiten mit ihrer Vorlage. */
-async function ladeNavigation() {
+/**
+ * Navigation aus den Seiten mit «In der Navigation zeigen»; fehlende Standardseiten mit ihrer Vorlage.
+ * Zwischengespeichert, damit auch die «Nicht gefunden»-Seite ohne Datenbank auskommt.
+ */
+const ladeNavigation = zwischenspeichern('navigation', async () => {
   const payload = await payloadClient()
   const { docs } = await payload.find({
     collection: 'seiten',
@@ -50,7 +54,7 @@ async function ladeNavigation() {
   ]
     .sort((a, b) => a.reihenfolge - b.reihenfolge)
     .map((n) => ({ href: `/${n.slug}`, label: n.label }))
-}
+})
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const navigation = await ladeNavigation()

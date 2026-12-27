@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { Galerie } from '@/components/Galerie'
+import { nurBekannteAdressen } from '@/lib/adressen'
 import { alsListe, bildUrl, datum, payloadClient } from '@/lib/data'
 import type { Media } from '@/payload-types'
 import { Seite } from '@/components/Seite'
@@ -30,12 +31,16 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const galerie = await ladeGalerie((await params).slug)
+  const { slug } = await params
+  await nurBekannteAdressen(`archiv/fotos/${slug}`)
+  const galerie = await ladeGalerie(slug)
   return { title: galerie?.titel ?? 'Fotos' }
 }
 
 export default async function GalerieSeite({ params }: Props) {
-  const galerie = await ladeGalerie((await params).slug)
+  const { slug } = await params
+  await nurBekannteAdressen(`archiv/fotos/${slug}`)
+  const galerie = await ladeGalerie(slug)
   if (!galerie) notFound()
   const bilder = alsListe<Media>(galerie.bilder).flatMap((b) => {
     const gross = bildUrl(b, 'mittel')

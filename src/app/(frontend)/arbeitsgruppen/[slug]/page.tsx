@@ -5,7 +5,8 @@ import { cache } from 'react'
 
 import { DownloadListe } from '@/components/Download'
 import { Text } from '@/components/Text'
-import { alsListe, payloadClient, youtubeId } from '@/lib/data'
+import { nurBekannteAdressen } from '@/lib/adressen'
+import { alsListe, hatDetailseite, payloadClient, youtubeId } from '@/lib/data'
 import type { Dokumente } from '@/payload-types'
 import { Seite } from '@/components/Seite'
 
@@ -22,16 +23,20 @@ const ladeAg = cache(async (slug: string) => {
 export async function generateStaticParams() {
   const payload = await payloadClient()
   const { docs } = await payload.find({ collection: 'arbeitsgruppen', limit: 100, depth: 0 })
-  return docs.filter((d) => d.slug).map((d) => ({ slug: d.slug! }))
+  return docs.filter((d) => d.slug && hatDetailseite(d)).map((d) => ({ slug: d.slug! }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const ag = await ladeAg((await params).slug)
+  const { slug } = await params
+  await nurBekannteAdressen(`arbeitsgruppen/${slug}`)
+  const ag = await ladeAg(slug)
   return { title: ag?.name ?? 'Arbeitsgruppe' }
 }
 
 export default async function ArbeitsgruppeSeite({ params }: Props) {
-  const ag = await ladeAg((await params).slug)
+  const { slug } = await params
+  await nurBekannteAdressen(`arbeitsgruppen/${slug}`)
+  const ag = await ladeAg(slug)
   if (!ag) notFound()
   const dokumente = alsListe<Dokumente>(ag.dokumente)
   const videos = (ag.videos ?? []).map((v) => ({ ...v, yt: youtubeId(v.url) })).filter((v) => v.yt)

@@ -34,6 +34,8 @@ const alteAdressen: [string, string][] = [
 ]
 
 const nextConfig: NextConfig = {
+  // Wird beim Build fest eingesetzt; trennt den Daten-Cache pro Build (src/lib/adressen.ts).
+  env: { BUILD_KENNUNG: String(Date.now()) },
   async redirects() {
     return alteAdressen.map(([source, destination]) => ({ source, destination, permanent: true }))
   },
